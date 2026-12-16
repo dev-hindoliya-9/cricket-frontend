@@ -42,11 +42,10 @@ function normalizeTeam(name) {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState("chase"); // "prematch" | "first" | "chase"
+  const [activeTab, setActiveTab] = useState("chase");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Tab 1: Pre-Match State
   const [pmForm, setPmForm] = useState({
     team1: "India",
     team2: "Australia",
@@ -56,7 +55,6 @@ export default function App() {
   });
   const [pmResult, setPmResult] = useState(null);
 
-  // Tab 2: 1st Innings State
   const [f1Form, setF1Form] = useState({
     batting_team: "India",
     bowling_team: "Australia",
@@ -67,15 +65,14 @@ export default function App() {
   });
   const [f1Result, setF1Result] = useState(null);
 
-  // Tab 3: 2nd Innings Chase State
   const [chaseForm, setChaseForm] = useState({
     batting_team: "Gulf Giants",
     bowling_team: "Abu Dhabi Knight Riders",
     city: "Abu Dhabi",
-    target_runs: 201,
-    current_score: 112,
-    overs_completed: 12.2,
-    wickets_fallen: 3,
+    target_runs: 221,
+    current_score: 133,
+    overs_completed: 15.1,
+    wickets_fallen: 5,
   });
   const [chaseResult, setChaseResult] = useState(null);
 
@@ -92,13 +89,12 @@ export default function App() {
       const data = await res.json();
       onSuccess(data);
     } catch (err) {
-      setError("Server abhi wake up ho raha hai, 30 second baad dubara click karein.");
+      setError("Server abhi deploy/wake up ho raha hai, 30 second baad dubara click karein.");
     } finally {
       setLoading(false);
     }
   };
 
-  // Handlers
   const handlePmSubmit = (e) => {
     e.preventDefault();
     const t1 = normalizeTeam(pmForm.team1);
@@ -124,7 +120,6 @@ export default function App() {
     callApi("/predict", { ...chaseForm, batting_team: bat, bowling_team: bowl }, setChaseResult);
   };
 
-  // Chase Live Calculations
   const runsLeft = Math.max(0, chaseForm.target_runs - chaseForm.current_score);
   const fullOvers = Math.floor(chaseForm.overs_completed);
   const balls = Math.round((chaseForm.overs_completed - fullOvers) * 10);
@@ -147,7 +142,6 @@ export default function App() {
           {CITIES.map((c) => <option key={c} value={c} />)}
         </datalist>
 
-        {/* 3 Mode Tabs */}
         <div style={styles.tabs}>
           <button
             type="button"
@@ -172,7 +166,6 @@ export default function App() {
           </button>
         </div>
 
-        {/* TAB 1: PRE-MATCH (TOSS) */}
         {activeTab === "prematch" && (
           <form onSubmit={handlePmSubmit} style={styles.form}>
             <div style={styles.teamRow}>
@@ -266,7 +259,6 @@ export default function App() {
           </form>
         )}
 
-        {/* TAB 2: 1ST INNINGS PROJECTED SCORE */}
         {activeTab === "first" && (
           <form onSubmit={handleF1Submit} style={styles.form}>
             <div style={styles.teamRow}>
@@ -366,7 +358,6 @@ export default function App() {
           </form>
         )}
 
-        {/* TAB 3: 2ND INNINGS CHASE */}
         {activeTab === "chase" && (
           <form onSubmit={handleChaseSubmit} style={styles.form}>
             <div style={styles.teamRow}>
@@ -435,7 +426,7 @@ export default function App() {
                 />
               </div>
               <div style={styles.field}>
-                <label style={styles.label}>Overs (e.g. 12.2)</label>
+                <label style={styles.label}>Overs (e.g. 15.1)</label>
                 <input
                   type="number"
                   step="0.1"
