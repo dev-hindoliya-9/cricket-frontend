@@ -1,27 +1,90 @@
 import { useState } from "react";
 
 const TEAMS = [
+  // International
   "India", "Australia", "England", "South Africa", "New Zealand",
   "Pakistan", "Sri Lanka", "West Indies", "Bangladesh", "Afghanistan",
+  "Ireland", "Zimbabwe", "Netherlands", "Scotland", "Namibia",
+  "Nepal", "United Arab Emirates", "United States of America", "Oman",
+  // ILT20
+  "Abu Dhabi Knight Riders", "Gulf Giants", "MI Emirates",
+  "Dubai Capitals", "Desert Vipers", "Sharjah Warriors",
+  // IPL
   "Mumbai Indians", "Chennai Super Kings", "Royal Challengers Bengaluru",
-  "Kolkata Knight Riders", "Sunrisers Hyderabad", "Rajasthan Royals",
-  "Delhi Capitals", "Punjab Kings", "Gujarat Titans", "Lucknow Super Giants"
+  "Royal Challengers Bangalore", "Kolkata Knight Riders", "Sunrisers Hyderabad",
+  "Rajasthan Royals", "Delhi Capitals", "Punjab Kings",
+  "Gujarat Titans", "Lucknow Super Giants",
+  // Big Bash League (BBL)
+  "Adelaide Strikers", "Brisbane Heat", "Hobart Hurricanes",
+  "Melbourne Renegades", "Melbourne Stars", "Perth Scorchers",
+  "Sydney Sixers", "Sydney Thunder",
+  // SA20 & PSL
+  "Sunrisers Eastern Cape", "MI Cape Town", "Paarl Royals",
+  "Pretoria Capitals", "Joburg Super Kings", "Durban's Super Giants",
+  "Islamabad United", "Karachi Kings", "Lahore Qalandars",
+  "Multan Sultans", "Peshawar Zalmi", "Quetta Gladiators"
 ];
 
 const CITIES = [
+  "Abu Dhabi", "Dubai", "Sharjah",
   "Mumbai", "Bengaluru", "Delhi", "Chennai", "Kolkata", "Hyderabad",
-  "Ahmedabad", "Dubai", "Abu Dhabi", "Melbourne", "Sydney", "London",
-  "Johannesburg", "Colombo", "Lahore", "Dhaka", "Barbados", "New York"
+  "Ahmedabad", "Jaipur", "Lucknow", "Mohali", "Pune", "Dharamsala",
+  "Canberra", "Hobart", "Melbourne", "Sydney", "Perth", "Adelaide", "Brisbane",
+  "London", "Manchester", "Birmingham", "Southampton",
+  "Johannesburg", "Cape Town", "Durban", "Centurion", "Gqeberha",
+  "Colombo", "Kandy", "Lahore", "Karachi", "Rawalpindi", "Dhaka",
+  "Barbados", "Trinidad", "Guyana", "New York", "Dallas"
 ];
+
+function AutoInput({ label, value, onChange, options, placeholder }) {
+  const [open, setOpen] = useState(false);
+  const filtered = options.filter((item) =>
+    item.toLowerCase().includes(value.toLowerCase())
+  );
+
+  return (
+    <div style={{ ...styles.field, position: "relative" }}>
+      <label style={styles.label}>{label}</label>
+      <input
+        style={styles.input}
+        value={value}
+        placeholder={placeholder}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        onChange={(e) => {
+          onChange(e.target.value);
+          setOpen(true);
+        }}
+        required
+      />
+      {open && filtered.length > 0 && (
+        <div style={styles.dropdown}>
+          {filtered.slice(0, 8).map((item) => (
+            <div
+              key={item}
+              style={styles.dropdownItem}
+              onMouseDown={() => {
+                onChange(item);
+                setOpen(false);
+              }}
+            >
+              {item}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function App() {
   const [form, setForm] = useState({
-    batting_team: "India",
-    bowling_team: "Australia",
-    city: "Mumbai",
-    target_runs: 195,
-    current_score: 112,
-    overs_completed: 12.2,
+    batting_team: "Gulf Giants",
+    bowling_team: "Abu Dhabi Knight Riders",
+    city: "Abu Dhabi",
+    target_runs: 221,
+    current_score: 53,
+    overs_completed: 7.2,
     wickets_fallen: 3,
   });
 
@@ -43,7 +106,7 @@ export default function App() {
       const data = await res.json();
       setResult(data);
     } catch (err) {
-      setError("Server abhi wake up ho raha hai, 30 second baad dubara try karein.");
+      setError("Server wake up ho raha hai, 30 second baad dubara click karein.");
     } finally {
       setLoading(false);
     }
@@ -64,48 +127,32 @@ export default function App() {
         <h1 style={styles.title}>T20 Match Win Predictor</h1>
         <p style={styles.subtitle}>Live 2nd Innings Chase Win Probability</p>
 
-        <datalist id="teams-list">
-          {TEAMS.map((t) => <option key={t} value={t} />)}
-        </datalist>
-        <datalist id="cities-list">
-          {CITIES.map((c) => <option key={c} value={c} />)}
-        </datalist>
-
         <form onSubmit={handlePredict} style={styles.form}>
           <div style={styles.row}>
-            <div style={styles.field}>
-              <label style={styles.label}>Batting Team (Chasing)</label>
-              <input
-                list="teams-list"
-                style={styles.input}
-                value={form.batting_team}
-                onChange={(e) => setForm({ ...form, batting_team: e.target.value })}
-                required
-              />
-            </div>
-            <div style={styles.field}>
-              <label style={styles.label}>Bowling Team</label>
-              <input
-                list="teams-list"
-                style={styles.input}
-                value={form.bowling_team}
-                onChange={(e) => setForm({ ...form, bowling_team: e.target.value })}
-                required
-              />
-            </div>
+            <AutoInput
+              label="Batting Team (Chasing)"
+              value={form.batting_team}
+              placeholder="Type team name..."
+              options={TEAMS}
+              onChange={(val) => setForm({ ...form, batting_team: val })}
+            />
+            <AutoInput
+              label="Bowling Team"
+              value={form.bowling_team}
+              placeholder="Type team name..."
+              options={TEAMS}
+              onChange={(val) => setForm({ ...form, bowling_team: val })}
+            />
           </div>
 
           <div style={styles.row}>
-            <div style={styles.field}>
-              <label style={styles.label}>Host City / Venue</label>
-              <input
-                list="cities-list"
-                style={styles.input}
-                value={form.city}
-                onChange={(e) => setForm({ ...form, city: e.target.value })}
-                required
-              />
-            </div>
+            <AutoInput
+              label="Host City / Venue"
+              value={form.city}
+              placeholder="Type city..."
+              options={CITIES}
+              onChange={(val) => setForm({ ...form, city: val })}
+            />
             <div style={styles.field}>
               <label style={styles.label}>Target Runs</label>
               <input
@@ -130,7 +177,7 @@ export default function App() {
               />
             </div>
             <div style={styles.field}>
-              <label style={styles.label}>Overs (e.g. 12.2)</label>
+              <label style={styles.label}>Overs (e.g. 7.2)</label>
               <input
                 type="number"
                 step="0.1"
@@ -161,7 +208,7 @@ export default function App() {
           </div>
 
           <button type="submit" disabled={loading} style={styles.button}>
-            {loading ? "Calculating (First load may take ~45s)..." : "Predict Win Probability"}
+            {loading ? "Calculating..." : "Predict Win Probability"}
           </button>
         </form>
 
@@ -228,6 +275,8 @@ const styles = {
   field: { display: "flex", flexDirection: "column", gap: "6px" },
   label: { fontSize: "12px", color: "#cbd5e1", fontWeight: "500" },
   input: {
+    width: "100%",
+    boxSizing: "border-box",
     padding: "10px 12px",
     borderRadius: "8px",
     border: "1px solid #475569",
@@ -235,6 +284,27 @@ const styles = {
     color: "#fff",
     fontSize: "14px",
     outline: "none",
+  },
+  dropdown: {
+    position: "absolute",
+    top: "100%",
+    left: 0,
+    right: 0,
+    background: "#0f172a",
+    border: "1px solid #475569",
+    borderRadius: "8px",
+    marginTop: "4px",
+    maxHeight: "180px",
+    overflowY: "auto",
+    zIndex: 50,
+    boxShadow: "0 10px 25px rgba(0,0,0,0.5)",
+  },
+  dropdownItem: {
+    padding: "9px 12px",
+    fontSize: "13px",
+    color: "#f8fafc",
+    cursor: "pointer",
+    borderBottom: "1px solid #1e293b",
   },
   statsStrip: {
     display: "flex",
